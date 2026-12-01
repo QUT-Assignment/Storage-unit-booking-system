@@ -1,0 +1,62 @@
+name: Storage Unit Booking System Backend CI
+
+on:
+  push:
+    branches:
+      - main  # Trigger CI on pushes to the main branch
+      - develop
+
+  pull_request:
+    branches:
+      - main # Trigger CI on pulls requests
+      - develop
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [22] # Test using Node.js version 22
+
+    steps:
+    # Checkout repository code
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    # Set up Node.js
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: ${{ matrix.node-version }}
+
+    # Install dependencies for backend
+    - name: Install Backend Dependencies
+      working-directory: ./backend
+      run: | 
+       npm install --global yarn
+       yarn --version
+       yarn install
+
+    # Run backend tests
+    - name: Run Backend Tests
+      env:
+        MONGO_URI: ${{ secrets.MONGO_URI }}
+        JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        PORT: 5001
+      working-directory: ./backend
+      run: npm test
+
+    # Install dependencies for frontend
+    - name: Install Frontend Dependencies
+      working-directory: ./frontend
+      run: |
+        yarn install
+    
+    # Build frontend
+    - name: Build Frontend 
+      working-directory: ./frontend
+      run: |
+        yarn run build
+    
