@@ -8,12 +8,30 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Check whether any mandatory field is empty
+    if (
+        !formData.name.trim() ||
+        !formData.email.trim() ||
+        !formData.password.trim() ||
+        !formData.confirmPassword.trim()
+    ) {
+        alert('Please provide all mandatory information to proceed.');
+        return;
+    }
+
+    // Check whether passwords match
+    if (formData.password !== formData.confirmPassword) {
+        alert('Passwords do not match.');
+        return;
+    }
+
     try {
       await axiosInstance.post('/api/auth/register', formData);
       alert('Registration successful. Please log in.');
       navigate('/login');
     } catch (error) {
-      alert('Registration failed. Please try again.');
+      alert(error.response?.data?.message || 'Registration failed. Please try again.');
     }
   };
 
@@ -61,7 +79,7 @@ const Register = () => {
           className="w-full mb-4 p-2 border rounded"
           required
         />
-        
+
         <button type="submit" className="w-full bg-green-600 text-white p-2 rounded hover:bg-green-800">
           Register
         </button>
