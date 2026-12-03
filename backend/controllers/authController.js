@@ -23,6 +23,15 @@ const registerUser = async (req, res) => {
             });
         }
 
+        // Check whether email is in a valid format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(email.trim())) {
+            return res.status(400).json({
+                message: 'Please enter a valid email address.'
+            });
+        }
+
         // Check whether email is already registered
         const normalisedEmail = email.trim().toLowerCase(); // Ensure capitalisation, lowercase and uppercase emails are treated the same
         const userExists = await User.findOne({ email: normalisedEmail });
