@@ -106,6 +106,9 @@ dist
 
 # Docusaurus cache and generated files
 .docusaurus
+.docx
+.png
+.pdf
 
 # Serverless directories
 .serverless/
