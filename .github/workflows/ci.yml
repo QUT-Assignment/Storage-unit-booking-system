@@ -12,7 +12,7 @@ on:
 jobs:
   test:
     name: Run Tests
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     strategy:
       matrix:
@@ -60,7 +60,7 @@ jobs:
         PORT: 5001
       working-directory: ./backend
       run: npm test
-
+        
     # Install dependencies for frontend
     - name: Install Frontend Dependencies
       working-directory: ./frontend
