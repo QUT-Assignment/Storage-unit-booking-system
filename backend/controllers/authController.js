@@ -65,19 +65,50 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
     const { email, password } = req.body;
     try {
+        // Check all mandatory fields are filled in
+        if(
+            !email?.trim() ||
+            !password?.trim()
+        ) {
+            return res.status(400).json({
+                message: 'Please enter your login details.'
+            });
+        }
+
+        // Check whether email is in a valid format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(email.trim())) {
+            return res.status(400).json({
+                message: 'Please enter a valid email address.'
+            });
+        }
+
+        // Check whether email is registered
         const normalisedEmail = email.trim().toLowerCase(); 
         const user = await User.findOne({ email: normalisedEmail });
 
-        if (user && (await bcrypt.compare(password, user.password))) {
-            res.json({ 
-                id: user.id, 
-                name: user.name, 
-                email: user.email, 
-                token: generateToken(user.id) 
-            });
-        } else {
-            res.status(401).json({ message: 'Invalid email or password.' });
+        if (!user) {
+            return res.status(401).json({
+                message: 'Invalid email. Please check you have signed up with the entered email.'
+            })
         }
+
+        // Check whether password is correct
+        if (!(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({
+                message: 'Invalid password. Please check your password.'
+            })
+        }
+
+        // Authenticate user
+        res.json({ 
+            id: user.id, 
+            name: user.name, 
+            email: user.email, 
+            token: generateToken(user.id) 
+        });
+        
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

@@ -16,18 +16,44 @@ const Login = () => {
     // Clear any previous notification
     setNotification({ message: '', type: '' });
 
+    // Check whether any mandatory field is empty
+    if (
+        !formData.email.trim() ||
+        !formData.password.trim()
+    ) {
+        setNotification({
+          message:'Please enter your login details.',
+          type: 'error'
+        });
+        return;
+    }
+
+    // Check whether email is in a valid format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(formData.email.trim())) {
+        setNotification({
+          message: 'Please enter a valid email address.',
+          type: 'error'
+        });
+        return;
+    }
+
     try {
       const response = await axiosInstance.post('/api/auth/login', formData);
       login(response.data);
-      navigate('/tasks');
+      navigate('/');
     } catch (error) {
-      alert('Login failed. Please try again.');
+      setNotification({
+        message: error.response?.data?.message || 'Login failed. Please try again.',
+        type: 'error'
+      });    
     }
   };
 
   return (
     <div className="max-w-md mx-auto mt-20">
-      <form onSubmit={handleSubmit} className="bg-gray-100 p-6 shadow-md rounded">
+      <form onSubmit={handleSubmit} noValidate className="bg-gray-100 p-6 shadow-md rounded">
         <h1 className="text-2xl font-bold mb-4 text-center">Login</h1>
 
         {/* Success & error notification */}
