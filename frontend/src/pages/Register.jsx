@@ -1,19 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../axiosConfig';
+import Notification from '../components/Notification';
 
 const Register = () => {
   const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
-  const [message, setMessage] = useState('');
-  const [messageType, setMessageType] = useState('');
+  const [notification, setNotification] = useState({ message: '', type: '' });
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     // Clear any previous notification
-    setMessage('');
-    setMessageType('');
+    setNotification({ message: '', type: '' });
 
     // Check whether any mandatory field is empty
     if (
@@ -22,8 +21,10 @@ const Register = () => {
         !formData.password.trim() ||
         !formData.confirmPassword.trim()
     ) {
-        setMessage('Please provide all mandatory information to proceed.');
-        setMessageType('error');
+        setNotification({
+          message:'Please provide all mandatory information to proceed.',
+          type: 'error'
+        });
         return;
     }
 
@@ -31,26 +32,34 @@ const Register = () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(formData.email.trim())) {
-        setMessage('Please enter a valid email address.');
-        setMessageType('error');
+        setNotification({
+          message: 'Please enter a valid email address.',
+          type: 'error'
+        });
         return;
     }
 
     // Check whether passwords match
     if (formData.password !== formData.confirmPassword) {
-        setMessage('Passwords do not match.');
-        setMessageType('error');
+        setNotification({
+          message: 'Passwords do not match.',
+          type: 'error'
+        });
         return;
     }
 
     try {
       await axiosInstance.post('/api/auth/register', formData);
-      setMessage('Registration successful.');
-      setMessageType('success');
+      setNotification({
+        message: 'Registration successful.',
+        type: 'success'
+      });
       setTimeout(() => {navigate('/login');}, 2000); // Redirects user to login page within 3 seconds 
     } catch (error) {
-      setMessage(error.response?.data?.message || 'Registration failed. Please try again.');
-      setMessageType('error');
+      setNotification({
+        message: error.response?.data?.message || 'Registration failed. Please try again.',
+        type: 'error'
+      });
     }
   };
 
@@ -60,18 +69,7 @@ const Register = () => {
         <h1 className="text-2xl font-bold mb-4 text-center">Register</h1>
 
         {/* Success & error notification */}
-				{message && (
-          <div
-            className={`p-3 rounded mb-4 ${
-              messageType === 'success'
-                ? 'bg-green-100 border border-green-300 text-green-700'
-                : 'bg-red-100 border border-red-300 text-red-700'
-            }`}
-            role={messageType === 'error' ? 'alert' : 'status'}
-          >
-            <span>{message}</span>
-          </div>
-        )}
+        <Notification message={notification.message} type={notification.type}/>
 
         <label className="block text-sm font-medium mb-2">Full Name</label>
         <input
