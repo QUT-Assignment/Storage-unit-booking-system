@@ -42,12 +42,16 @@ const Login = () => {
     try {
       const response = await axiosInstance.post('/api/auth/login', formData);
       login(response.data);
-      navigate('/');
+      setNotification({
+        message: 'Login successful.',
+        type: 'success'
+      });
+      setTimeout(() => {navigate('/');}, 2000); // Redirects user to login page within 3 seconds
     } catch (error) {
       setNotification({
         message: error.response?.data?.message || 'Login failed. Please try again.',
         type: 'error'
-      });    
+      });
     }
   };
 
