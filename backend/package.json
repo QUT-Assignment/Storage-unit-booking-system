@@ -1,17 +1,16 @@
 {
-  "name": "task-manager-backend",
+  "name": "storage-unit-booking-system-backend",
   "version": "1.0.0",
-  "description": "Backend for Task Manager App",
+  "description": "Backend for Storage Unit Booking System",
   "main": "server.js",
   "scripts": {
-    "test": "mocha",
+    "test": "mocha \"tests/**/*.test.js\"",
     "start": "node server.js",
     "dev": "nodemon server.js",
     "prod": "node server.js"
   },
   "dependencies": {
     "bcrypt": "^5.0.1",
-    "chai": "^4.5.0",
     "chai-http": "^4.3.0",
     "cors": "^2.8.5",
     "dotenv": "^10.0.0",
@@ -21,10 +20,11 @@
     "request": "^2.88.2"
   },
   "devDependencies": {
+    "chai": "^6.3.0",
     "esm": "^3.2.25",
-    "mocha": "^11.0.1",
+    "mocha": "^11.8.0",
     "nodemon": "^2.0.15",
-    "sinon": "^19.0.2"
+    "sinon": "^19.0.5"
   },
   "author": "Task Manager Team",
   "license": "ISC"
