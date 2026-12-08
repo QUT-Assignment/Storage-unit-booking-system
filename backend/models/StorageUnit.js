@@ -3,8 +3,10 @@ const mongoose = require('mongoose');
 
 const storageUnitSchema = new mongoose.Schema({
     unitId: { type: String, required: true, unique: true, trim: true },
+    unitSize: { type: String, required: true },
     location: { type: String, required: true, trim: true },
-    size: { type: String, required: true },
+    storageType: { type: String, required: true, trim: true },
+    availability: { type: String, required: true },
     price: { type: String, required: true, min: 0 },
 });
 

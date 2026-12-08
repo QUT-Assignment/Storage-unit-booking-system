@@ -7,7 +7,7 @@ const Navbar = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate('/');
   };
 
   return (
@@ -16,11 +16,11 @@ const Navbar = () => {
       <div>
         {user ? (
           <>
-            <Link to="/storage-units" className="mr-4">Storage Units</Link>
-            <Link to="/profile" className="mr-4">Profile</Link>
+            <Link to="/storage-units" className="mr-4 px-4 py-2 rounded hover:bg-yellow-700">Storage Units</Link>
+            <Link to="/profile" className="mr-4 px-4 py-2 rounded hover:bg-yellow-700">Profile</Link>
             <button
               onClick={handleLogout}
-              className="bg-red-500 px-4 py-2 rounded hover:bg-red-700"
+              className="bg-red-600 px-4 py-2 rounded hover:bg-red-700"
             >
               Logout
             </button>

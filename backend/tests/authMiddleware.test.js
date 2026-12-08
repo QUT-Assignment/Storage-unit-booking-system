@@ -4,7 +4,7 @@ const sinon = require('sinon');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const { protect, admin } = require('../middleware/authMiddleware');
+const { protect, administrator } = require('../middleware/authMiddleware');
 
 describe('Authentication Middleware Tests', () => {
     let req;
@@ -37,14 +37,14 @@ describe('Authentication Middleware Tests', () => {
         expect(res.status.calledWith(401)).to.equal(true);
 
         expect(res.json.firstCall.args[0].message).to.equal(
-            'Not authorised, no token.'
+            'Not authorized, no token'
         );
 
         expect(next.called).to.equal(false);
     });
 
-    // Test 2: Reject requests with an invalid token
-    it('should return 401 when an invalid token is provided', async () => {
+    // Test 2: Reject requests with an invalid authentication token
+    it('should return 401 when an invalid authentication token is provided', async () => {
         req.headers.authorization = 'Bearer invalid-token';
 
         sinon.stub(jwt, 'verify').throws(new Error('Invalid token'));
@@ -54,7 +54,7 @@ describe('Authentication Middleware Tests', () => {
         expect(res.status.calledWith(401)).to.equal(true);
 
         expect(res.json.firstCall.args[0].message).to.equal(
-            'Not authorized, token failed.'
+            'Not authorized, token failed'
         );
 
         expect(next.called).to.equal(false);
@@ -64,14 +64,14 @@ describe('Authentication Middleware Tests', () => {
     it('should allow an authenticated administrator', async () => {
         req.headers.authorization = 'Bearer valid-token';
 
-        const administrator = {
+        const admin = {
             _id: validId,
             role: 'administrator'
         };
 
         sinon.stub(jwt, 'verify').returns({ id: validId });
 
-        const selectStub = sinon.stub().resolves(administrator);
+        const selectStub = sinon.stub().resolves(admin);
 
         sinon.stub(User, 'findById').returns({
             select: selectStub
@@ -80,15 +80,15 @@ describe('Authentication Middleware Tests', () => {
         await protect(req, res, next);
 
         expect(next.calledOnce).to.equal(true);
-        expect(req.user).to.equal(administrator);
+        expect(req.user).to.equal(admin);
 
-        admin(req, res, next);
+        administrator(req, res, next);
 
         expect(next.calledTwice).to.equal(true);
     });
 
     // Test 4: Prevent a customer from accessing administrator functions
-    it('should return 403 when a customer accesses an admin function', async () => {
+    it('should return 403 when a customer accesses an administrator function', async () => {
         req.headers.authorization = 'Bearer valid-token';
 
         const customer = {
@@ -108,7 +108,7 @@ describe('Authentication Middleware Tests', () => {
 
         expect(next.calledOnce).to.equal(true);
 
-        admin(req, res, next);
+        administrator(req, res, next);
 
         expect(res.status.calledWith(403)).to.equal(true);
 
