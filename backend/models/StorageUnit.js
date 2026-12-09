@@ -7,7 +7,7 @@ const storageUnitSchema = new mongoose.Schema({
     location: { type: String, required: true, trim: true },
     storageType: { type: String, required: true, trim: true },
     availability: { type: String, required: true },
-    price: { type: String, required: true, min: 0 },
+    price: { type: Number, required: true, min: 0 },
 });
 
 module.exports = mongoose.model('StorageUnit', storageUnitSchema);
