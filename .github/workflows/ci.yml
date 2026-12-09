@@ -1,85 +1,38 @@
-name: Storage Unit Booking System Backend CI
+name: Storage Unit Booking System CI
 
 on:
   push:
-    branches:
-      - main  # Trigger CI on pushes to the main branch
+    branches: [main]  # Trigger CI on pushes to the main branch
 
   pull_request:
-    branches:
-      - main # Trigger CI on pulls requests
+    branches: [main] # Trigger CI on pulls requests
+
+permissions: 
+  contents: read
 
 jobs:
   test:
     name: Run Tests
-    runs-on: self-hosted
-
-    strategy:
-      matrix:
-        node-version: [22] # Test using Node.js version 22
-
-    environment: MONGO_URI
-
+    runs-on: ubuntu-latest
     steps:
-    # Checkout repository code
-    - name: Checkout Code
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v5
 
-    # Set up Node.js
-    - name: Setup Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: ${{ matrix.node-version }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22' # Specify the Node.js version you want to use
 
-    - name: Print Env Secret
+      - name: Test Backend
+        working-directory: ./backend
+        env:
+          JWT_SECRET: only-for-testing
+        run: |
+          npm ci
+          npm test
 
-      env:
-        MONGO_URI: ${{ secrets.MONGO_URI }}
-        JWT_SECRET: ${{ secrets.JWT_SECRET }}
-        PORT: ${{ secrets.PORT }}
-      run: | 
-        echo "Secret 1 is: $MONGO_URI"
-        echo "Secret 2 is: $JWT_SECRET"
-        echo "Secret 3 is: $PORT"
-      
-    - run: pm2 stop all
-
-    # Install dependencies for backend
-    - name: Install Backend Dependencies
-      working-directory: ./backend
-      run: | 
-       npm install --global yarn
-       yarn --version
-       yarn install
-
-    # Run backend tests
-    - name: Run Backend Tests
-      env:
-        MONGO_URI: ${{ secrets.MONGO_URI }}
-        JWT_SECRET: ${{ secrets.JWT_SECRET }}
-        PORT: 5001
-      working-directory: ./backend
-      run: npm test
-        
-    # Install dependencies for frontend
-    - name: Install Frontend Dependencies
-      working-directory: ./frontend
-      run: |
-        yarn install
-    
-    # Build frontend
-    - name: Build Frontend 
-      working-directory: ./frontend
-      run: |
-        yarn run build
-
-    - run: npm ci
-    - run: | 
-        cd ./backend
-        touch .env
-        echo "${{ secrets.PROD }}" > .env
-
-    - run: pm2 start all
-
-    - run: pm2 restart all
-    
+      - name: Build Frontend
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm run build

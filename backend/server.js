@@ -8,6 +8,13 @@ dotenv.config();
 
 const app = express();
 
+const os = require('os');
+
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'OK', server: os.hostname() });
+});
+
 // Middleware
 app.use(cors());
 app.use(express.json());
