@@ -14,11 +14,13 @@ const getStorageUnits = async (req, res) => {
 const addStorageUnit = async (req, res) => {
     try {
         const storageUnit = await StorageUnit.create({
-            unitId: req.body.unitId,
-            location: req.body.location,
-            size: req.body.size,
-            price: req.body.price
-        });
+    unitId: req.body.unitId,
+    unitSize: req.body.unitSize,
+    location: req.body.location,
+    storageType: req.body.storageType,
+    availability: req.body.availability,
+    price: req.body.price
+});
 
         res.status(201).json(storageUnit);
     } catch (error) {
