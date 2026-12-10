@@ -1,40 +1,319 @@
-import { useState, useEffect } from 'react';
-import axiosInstance from '../axiosConfig';
-import TaskForm from '../components/TaskForm';
-import TaskList from '../components/TaskList';
-import { useAuth } from '../context/AuthContext';
+import React, { useState } from 'react';
 
 const Tasks = () => {
-  const { user } = useAuth();
-  const [tasks, setTasks] = useState([]);
-  const [editingTask, setEditingTask] = useState(null);
+const storageUnits = [
+  {
+    unitId: "SU001",
+    location: "Sydney",
+    unitSize: "Small",
+    storageType: "Standard",
+    price: 50,
+    availability: "Available",
+  },
+  {
+    unitId: "SU002",
+    location: "Melbourne",
+    unitSize: "Large",
+    storageType: "Climate Controlled",
+    price: 100,
+    availability: "Available",
+  },
+  {
+    unitId: "SU003",
+    location: "Brisbane",
+    unitSize: "Medium",
+    storageType: "Standard",
+    price: 75,
+    availability: "Available",
+  },
+  {
+    unitId: "SU004",
+    location: "Perth",
+    unitSize: "Medium",
+    storageType: "Standard",
+    price: 80,
+    availability: "Not Available",
+  },
+];
 
-  useEffect(() => {
-    const fetchTasks = async () => {
-      try {
-        const response = await axiosInstance.get('/api/tasks', {
-          headers: { Authorization: `Bearer ${user.token}` },
-        });
-        setTasks(response.data);
-      } catch (error) {
-        alert('Failed to fetch tasks.');
-      }
-    };
+const [location, setLocation] = useState("");
+const [unitSize, setUnitSize] = useState("");
+const [storageType, setStorageType] = useState("");
+const [results, setResults] = useState(storageUnits);
 
-    fetchTasks();
-  }, [user]);
+const handleSearch = () => {
+
+  const startTime = performance.now();
+
+  const filtered = storageUnits.filter((unit) => {
+
+  const locationMatch =
+    location === "" ||
+    unit.location === location;
+
+  const sizeMatch =
+    unitSize === "" ||
+    unit.unitSize === unitSize;
+
+  const typeMatch =
+    storageType === "" ||
+    unit.storageType === storageType;
 
   return (
-    <div className="container mx-auto p-6">
-      <TaskForm
-        tasks={tasks}
-        setTasks={setTasks}
-        editingTask={editingTask}
-        setEditingTask={setEditingTask}
-      />
-      <TaskList tasks={tasks} setTasks={setTasks} setEditingTask={setEditingTask} />
-    </div>
+    locationMatch &&
+    sizeMatch &&
+    typeMatch
   );
+
+});
+console.log(filtered);
+  setResults(filtered);
+
+  const endTime = performance.now();
+
+  console.log(
+    `Search completed in ${(endTime - startTime).toFixed(2)} ms`
+  );
+
+};
+ return (
+  <div className="container mx-auto p-6">
+
+  <div
+    style={{
+      backgroundColor: "white",
+      padding: "25px",
+      borderRadius: "8px",
+      boxShadow: "0 2px 10px rgba(0,0,0,0.1)"
+    }}
+  >
+    <h2
+  style={{
+    textAlign: "center",
+    color: "#8B5A00",
+    marginBottom: "25px",
+    fontSize: "28px",
+    fontWeight: "bold"
+  }}
+>
+  Search Storage Units
+</h2>
+<div
+  style={{
+    display: "flex",
+    gap: "40px",
+    marginBottom: "20px",
+    alignItems: "flex-end"
+  }}
+>
+    <div style={{ marginBottom: "20px" }}>
+      <label
+  style={{
+    fontWeight: "bold",
+    color: "#8B5A00",
+    marginBottom: "5px",
+    display: "block"
+  }}
+>
+  Location
+</label>
+      <br />
+     <select
+  value={location}
+  onChange={(e) => setLocation(e.target.value)}
+  style={{
+    width: "180px",
+    padding: "10px",
+    border: "1px solid #d1d5db",
+    borderRadius: "6px",
+    backgroundColor: "#fff",
+    fontSize: "14px",
+    boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
+  }}
+>
+        <option value="">Select Location</option>
+<option value="Sydney">Sydney</option>
+<option value="Melbourne">Melbourne</option>
+<option value="Brisbane">Brisbane</option>
+<option value="Perth">Perth</option>
+      </select>
+    </div>
+
+    <div style={{ marginBottom: "20px" }}>
+      <label
+  style={{
+    fontWeight: "bold",
+    color: "#8B5A00",
+    marginBottom: "5px",
+    display: "block"
+  }}
+>
+  Unit Size
+</label>
+      <br />
+      <select
+  value={unitSize}
+  onChange={(e) => setUnitSize(e.target.value)}
+  style={{
+    width: "180px",
+    padding: "10px",
+    border: "1px solid #d1d5db",
+    borderRadius: "6px",
+    backgroundColor: "#fff",
+    fontSize: "14px",
+    boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
+  }}
+>
+        <option value="">Select Size</option>
+        <option value="Small">Small</option>
+<option value="Medium">Medium</option>
+<option value="Large">Large</option>
+      </select>
+    </div>
+
+    <div style={{ marginBottom: "20px" }}>
+      <label
+  style={{
+    fontWeight: "bold",
+    color: "#8B5A00",
+    marginBottom: "5px",
+    display: "block"
+  }}
+>
+  Storage Type
+</label>
+      <br />
+      <select
+  value={storageType}
+  onChange={(e) => setStorageType(e.target.value)}
+  style={{
+    width: "180px",
+    padding: "10px",
+    border: "1px solid #d1d5db",
+    borderRadius: "6px",
+    backgroundColor: "#fff",
+    fontSize: "14px",
+    boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
+  }}
+>
+        <option value="">Select Type</option>
+        <option value="Standard">Standard</option>
+        <option value="Climate Controlled">Climate Controlled</option>
+      </select>
+    </div>
+    </div>
+    <button
+  onClick={handleSearch}
+  style={{
+    backgroundColor: "#1976d2",
+    color: "white",
+    padding: "10px 20px",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer",
+    fontWeight: "bold"
+  }}
+>
+  Search
+</button>
+<button
+  onClick={() => {
+    setLocation("");
+    setUnitSize("");
+setStorageType("");
+    setResults(storageUnits);
+  }}
+  style={{
+    backgroundColor: "#6c757d",
+    color: "white",
+    padding: "10px 20px",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer",
+    marginLeft: "10px"
+  }}
+>
+  Clear
+</button>
+    <hr style={{ margin: "20px 0" }} />
+
+   <h3
+  style={{
+    color: "#8B5A00",
+    marginBottom: "15px",
+    textAlign: "center",
+    fontSize: "22px",
+    fontWeight: "bold"
+  }}
+>
+  Search Results
+</h3>
+
+    <table
+  style={{
+    width: "100%",
+    borderCollapse: "collapse",
+    marginTop: "20px",
+    backgroundColor: "white"
+  }}
+>
+      <thead
+  style={{
+    backgroundColor: "#8B5A00",
+    color: "white"
+  }}
+>
+        <tr>
+          <th style={{ padding: "12px" }}>Unit ID</th>
+          <th style={{ padding: "12px" }}>Location</th>
+          <th style={{ padding: "12px" }}>Size</th>
+          <th style={{ padding: "12px" }}>Storage Type</th>
+          <th style={{ padding: "12px" }}>Price</th>
+          <th style={{ padding: "12px" }}>Availability</th>
+        </tr>
+      </thead>
+
+      <tbody>
+  {results.map((unit) => (
+    <tr
+  key={unit.unitId}
+  style={{
+    borderBottom: "1px solid #ddd"
+  }}
+>
+      <td style={{ padding: "12px" }}>{unit.unitId}</td>
+      <td style={{ padding: "12px" }}>{unit.location}</td>
+
+<td style={{ padding: "12px" }}>{unit.unitSize}</td>
+
+<td style={{ padding: "12px" }}>{unit.storageType}</td>
+
+<td style={{ padding: "12px" }}>
+  ${unit.price}
+</td>
+
+<td
+  style={{
+    padding: "12px",
+    color:
+      unit.availability === "Available"
+        ? "green"
+        : "red",
+    fontWeight: "bold"
+  }}
+>
+  {unit.availability}
+</td>
+    </tr>
+  ))}
+</tbody>
+    </table>
+
+</div>
+
+</div>
+
+);
 };
 
 export default Tasks;
