@@ -27,7 +27,7 @@ const storageUnits = [
     availability: "Available",
   },
   {
-    unitId: "SU003",
+    unitId: "SU004",
     location: "Perth",
     unitSize: "Medium",
     storageType: "Standard",
@@ -37,16 +37,44 @@ const storageUnits = [
 ];
 
 const [location, setLocation] = useState("");
+const [unitSize, setUnitSize] = useState("");
+const [storageType, setStorageType] = useState("");
 const [results, setResults] = useState(storageUnits);
 
 const handleSearch = () => {
-  const filtered = storageUnits.filter(
-    (unit) =>
-      location === "" ||
-      unit.location === location
+
+  const startTime = performance.now();
+
+  const filtered = storageUnits.filter((unit) => {
+
+  const locationMatch =
+    location === "" ||
+    unit.location === location;
+
+  const sizeMatch =
+    unitSize === "" ||
+    unit.unitSize === unitSize;
+
+  const typeMatch =
+    storageType === "" ||
+    unit.storageType === storageType;
+
+  return (
+    locationMatch &&
+    sizeMatch &&
+    typeMatch
   );
 
+});
+console.log(filtered);
   setResults(filtered);
+
+  const endTime = performance.now();
+
+  console.log(
+    `Search completed in ${(endTime - startTime).toFixed(2)} ms`
+  );
+
 };
  return (
   <div className="container mx-auto p-6">
@@ -91,6 +119,7 @@ const handleSearch = () => {
 </label>
       <br />
      <select
+  value={location}
   onChange={(e) => setLocation(e.target.value)}
   style={{
     width: "180px",
@@ -123,6 +152,8 @@ const handleSearch = () => {
 </label>
       <br />
       <select
+  value={unitSize}
+  onChange={(e) => setUnitSize(e.target.value)}
   style={{
     width: "180px",
     padding: "10px",
@@ -133,10 +164,10 @@ const handleSearch = () => {
     boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
   }}
 >
-        <option>Select Size</option>
-        <option>Small</option>
-        <option>Medium</option>
-        <option>Large</option>
+        <option value="">Select Size</option>
+        <option value="Small">Small</option>
+<option value="Medium">Medium</option>
+<option value="Large">Large</option>
       </select>
     </div>
 
@@ -153,6 +184,8 @@ const handleSearch = () => {
 </label>
       <br />
       <select
+  value={storageType}
+  onChange={(e) => setStorageType(e.target.value)}
   style={{
     width: "180px",
     padding: "10px",
@@ -163,9 +196,9 @@ const handleSearch = () => {
     boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
   }}
 >
-        <option>Select Type</option>
-        <option>Standard</option>
-        <option>Climate Controlled</option>
+        <option value="">Select Type</option>
+        <option value="Standard">Standard</option>
+        <option value="Climate Controlled">Climate Controlled</option>
       </select>
     </div>
     </div>
@@ -186,6 +219,8 @@ const handleSearch = () => {
 <button
   onClick={() => {
     setLocation("");
+    setUnitSize("");
+setStorageType("");
     setResults(storageUnits);
   }}
   style={{
