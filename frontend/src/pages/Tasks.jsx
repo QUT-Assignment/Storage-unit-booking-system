@@ -1,40 +1,77 @@
-import { useState, useEffect } from 'react';
-import axiosInstance from '../axiosConfig';
-import TaskForm from '../components/TaskForm';
-import TaskList from '../components/TaskList';
-import { useAuth } from '../context/AuthContext';
+import React from 'react';
 
 const Tasks = () => {
-  const { user } = useAuth();
-  const [tasks, setTasks] = useState([]);
-  const [editingTask, setEditingTask] = useState(null);
 
-  useEffect(() => {
-    const fetchTasks = async () => {
-      try {
-        const response = await axiosInstance.get('/api/tasks', {
-          headers: { Authorization: `Bearer ${user.token}` },
-        });
-        setTasks(response.data);
-      } catch (error) {
-        alert('Failed to fetch tasks.');
-      }
-    };
+ return (
+  <div className="container mx-auto p-6">
+    <h2>Search Storage Units</h2>
 
-    fetchTasks();
-  }, [user]);
-
-  return (
-    <div className="container mx-auto p-6">
-      <TaskForm
-        tasks={tasks}
-        setTasks={setTasks}
-        editingTask={editingTask}
-        setEditingTask={setEditingTask}
-      />
-      <TaskList tasks={tasks} setTasks={setTasks} setEditingTask={setEditingTask} />
+    <div style={{ marginBottom: "20px" }}>
+      <label>Location</label>
+      <br />
+      <select>
+        <option>Select Location</option>
+        <option>Sydney</option>
+        <option>Melbourne</option>
+        <option>Brisbane</option>
+      </select>
     </div>
-  );
+
+    <div style={{ marginBottom: "20px" }}>
+      <label>Unit Size</label>
+      <br />
+      <select>
+        <option>Select Size</option>
+        <option>Small</option>
+        <option>Medium</option>
+        <option>Large</option>
+      </select>
+    </div>
+
+    <div style={{ marginBottom: "20px" }}>
+      <label>Storage Type</label>
+      <br />
+      <select>
+        <option>Select Type</option>
+        <option>Standard</option>
+        <option>Climate Controlled</option>
+      </select>
+    </div>
+
+    <button>
+      Search
+    </button>
+
+    <hr style={{ margin: "20px 0" }} />
+
+    <h3>Search Results</h3>
+
+    <table border="1" cellPadding="10">
+      <thead>
+        <tr>
+          <th>Unit ID</th>
+          <th>Location</th>
+          <th>Size</th>
+          <th>Storage Type</th>
+          <th>Price</th>
+          <th>Availability</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>SU001</td>
+          <td>Sydney</td>
+          <td>Small</td>
+          <td>Standard</td>
+          <td>$50</td>
+          <td>Available</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+);
+
 };
 
 export default Tasks;
