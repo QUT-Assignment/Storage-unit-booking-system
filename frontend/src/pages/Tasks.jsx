@@ -40,7 +40,7 @@ const [location, setLocation] = useState("");
 const [unitSize, setUnitSize] = useState("");
 const [storageType, setStorageType] = useState("");
 const [results, setResults] = useState([]);
-
+const [selectedUnit, setSelectedUnit] = useState(null);
 const handleSearch = () => {
 
   const startTime = performance.now();
@@ -219,9 +219,10 @@ console.log(filtered);
 <button
   onClick={() => {
     setLocation("");
-    setUnitSize("");
+setUnitSize("");
 setStorageType("");
-    setResults([]);
+setResults([]);
+setSelectedUnit(null);
   }}
   style={{
     backgroundColor: "#6c757d",
@@ -277,7 +278,13 @@ setStorageType("");
   }}
 >
         <tr>
-          <th style={{ padding: "12px", textAlign: "center" }}>Unit ID</th>
+  <th style={{ padding: "12px", textAlign: "center" }}>
+    Select
+  </th>
+
+  <th style={{ padding: "12px", textAlign: "center" }}>
+    Unit ID
+  </th>
 <th style={{ padding: "12px", textAlign: "center" }}>Location</th>
 <th style={{ padding: "12px", textAlign: "center" }}>Size</th>
 <th style={{ padding: "12px", textAlign: "center" }}>Storage Type</th>
@@ -288,13 +295,27 @@ setStorageType("");
 
       <tbody>
   {results.map((unit) => (
-    <tr
+   <tr
   key={unit.unitId}
   style={{
     textAlign: "center",
     borderBottom: "1px solid #ddd"
   }}
 >
+  <td style={{ padding: "12px", textAlign: "center" }}>
+  <input
+  type="radio"
+  name="selectedUnit"
+  disabled={unit.availability !== "Available"}
+  checked={
+    selectedUnit &&
+    selectedUnit.unitId === unit.unitId
+  }
+  onChange={() => setSelectedUnit(unit)}
+/>
+</td>
+
+
       <td style={{ padding: "12px" }}>{unit.unitId}</td>
       <td style={{ padding: "12px" }}>{unit.location}</td>
 
@@ -322,7 +343,36 @@ setStorageType("");
   ))}
 </tbody>
     </table>
-
+<div
+  style={{
+    textAlign: "center",
+    marginTop: "20px"
+  }}
+>
+  <button
+    disabled={!selectedUnit}
+    style={{
+      backgroundColor: selectedUnit
+        ? "#28a745"
+        : "#cccccc",
+      color: "white",
+      border: "none",
+      padding: "10px 20px",
+      borderRadius: "5px",
+      cursor: selectedUnit
+        ? "pointer"
+        : "not-allowed",
+      fontWeight: "bold"
+    }}
+    onClick={() =>
+      alert(
+        `Booking initiated for ${selectedUnit.unitId}`
+      )
+    }
+  >
+    Book Selected Unit
+  </button>
+</div>
 </div>
 
 </div>
