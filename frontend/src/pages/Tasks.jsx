@@ -39,7 +39,7 @@ const storageUnits = [
 const [location, setLocation] = useState("");
 const [unitSize, setUnitSize] = useState("");
 const [storageType, setStorageType] = useState("");
-const [results, setResults] = useState(storageUnits);
+const [results, setResults] = useState([]);
 
 const handleSearch = () => {
 
@@ -221,7 +221,7 @@ console.log(filtered);
     setLocation("");
     setUnitSize("");
 setStorageType("");
-    setResults(storageUnits);
+    setResults([]);
   }}
   style={{
     backgroundColor: "#6c757d",
@@ -235,9 +235,22 @@ setStorageType("");
 >
   Clear
 </button>
-    <hr style={{ margin: "20px 0" }} />
+   <hr style={{ margin: "20px 0" }} />
 
-   <h3
+{results.length === 0 && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "#666",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
+    Select search criteria and click Search to view storage units.
+  </p>
+)}
+
+<h3
   style={{
     color: "#8B5A00",
     marginBottom: "15px",
@@ -264,12 +277,12 @@ setStorageType("");
   }}
 >
         <tr>
-          <th style={{ padding: "12px" }}>Unit ID</th>
-          <th style={{ padding: "12px" }}>Location</th>
-          <th style={{ padding: "12px" }}>Size</th>
-          <th style={{ padding: "12px" }}>Storage Type</th>
-          <th style={{ padding: "12px" }}>Price</th>
-          <th style={{ padding: "12px" }}>Availability</th>
+          <th style={{ padding: "12px", textAlign: "center" }}>Unit ID</th>
+<th style={{ padding: "12px", textAlign: "center" }}>Location</th>
+<th style={{ padding: "12px", textAlign: "center" }}>Size</th>
+<th style={{ padding: "12px", textAlign: "center" }}>Storage Type</th>
+<th style={{ padding: "12px", textAlign: "center" }}>Price</th>
+<th style={{ padding: "12px", textAlign: "center" }}>Availability</th>
         </tr>
       </thead>
 
@@ -278,6 +291,7 @@ setStorageType("");
     <tr
   key={unit.unitId}
   style={{
+    textAlign: "center",
     borderBottom: "1px solid #ddd"
   }}
 >
