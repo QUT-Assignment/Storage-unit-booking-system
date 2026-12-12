@@ -66,7 +66,7 @@ describe('Authentication Middleware Tests', () => {
 
         const admin = {
             _id: validId,
-            role: 'administrator'
+            role: 'Administrator'
         };
 
         sinon.stub(jwt, 'verify').returns({ id: validId });
@@ -93,7 +93,7 @@ describe('Authentication Middleware Tests', () => {
 
         const customer = {
             _id: validId,
-            role: 'customer'
+            role: 'Customer'
         };
 
         sinon.stub(jwt, 'verify').returns({ id: validId });
