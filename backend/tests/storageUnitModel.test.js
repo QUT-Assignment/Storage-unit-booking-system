@@ -4,10 +4,10 @@ const StorageUnit = require('../models/StorageUnit');
 describe('StorageUnit Model Tests', () => {
     // Baseline: a complete, valid unit. Each test copies it and changes one field.
     const validUnit = {
-        unitId: 'WR001',
-        unitSize: 'Wardrobe',
-        location: 'Castle Hill',
-        storageType: 'Personal Storage',
+        unitId: 'SU001',
+        unitSize: 'Small',
+        location: 'Sydney',
+        storageType: 'Standard',
         availability: 'Available',
         price: 50
     };
@@ -21,11 +21,11 @@ describe('StorageUnit Model Tests', () => {
 
     describe('unitSize', () => {
         it('should reject an invalid unit size', () => {
-            const invalidUnit = { ...validUnit, unitSize: 'Invalid Size' }; // Invalid unit size
+            const invalidUnit = { ...validUnit, unitSize: 'Extra Large' }; // Invalid unit size
             const storageUnitData = new StorageUnit(invalidUnit);
             const error = storageUnitData.validateSync();
 
-            expect(error.errors['unitSize'].message).to.equal('`Invalid Size` is not a valid enum value for path `unitSize`.');
+            expect(error.errors['unitSize'].message).to.equal('`Extra Large` is not a valid enum value for path `unitSize`.');
         });
 
         it('should reject a storage unit without a unit size', () => {
@@ -59,11 +59,11 @@ describe('StorageUnit Model Tests', () => {
 
     describe('location', () => {
         it('should reject an invalid location value', async () => {
-            const invalidUnit = { ...validUnit, location: 'Invalid Location' }; // Invalid location value
+            const invalidUnit = { ...validUnit, location: 'Adelaide' }; // Invalid location value
             const storageUnitData = new StorageUnit(invalidUnit);
             const error = storageUnitData.validateSync();
 
-            expect(error.errors['location'].message).to.equal('`Invalid Location` is not a valid enum value for path `location`.');
+            expect(error.errors['location'].message).to.equal('`Adelaide` is not a valid enum value for path `location`.');
         });
 
         it('should reject a storage unit without a location value', async () => {
@@ -78,11 +78,11 @@ describe('StorageUnit Model Tests', () => {
 
     describe('storageType', () => {
         it('should reject an invalid storageType value', async () => {
-            const invalidUnit = { ...validUnit, storageType: 'Invalid Type' }; // Invalid storageType value
+            const invalidUnit = { ...validUnit, storageType: 'Vehicle Storage' }; // Invalid storageType value
             const storageUnitData = new StorageUnit(invalidUnit);
             const error = storageUnitData.validateSync();
 
-            expect(error.errors['storageType'].message).to.equal('`Invalid Type` is not a valid enum value for path `storageType`.');
+            expect(error.errors['storageType'].message).to.equal('`Vehicle Storage` is not a valid enum value for path `storageType`.');
         });
 
         it('should reject a storage unit without a storageType value', async () => {
