@@ -41,6 +41,7 @@ const [unitSize, setUnitSize] = useState("");
 const [storageType, setStorageType] = useState("");
 const [results, setResults] = useState([]);
 const [selectedUnit, setSelectedUnit] = useState(null);
+const [searchPerformed, setSearchPerformed] = useState(false);
 const handleSearch = () => {
 
   const startTime = performance.now();
@@ -67,7 +68,9 @@ const handleSearch = () => {
 
 });
 console.log(filtered);
-  setResults(filtered);
+setResults(filtered);
+setSelectedUnit(null);
+setSearchPerformed(true);
 
   const endTime = performance.now();
 
@@ -223,6 +226,7 @@ setUnitSize("");
 setStorageType("");
 setResults([]);
 setSelectedUnit(null);
+setSearchPerformed(false);
   }}
   style={{
     backgroundColor: "#6c757d",
@@ -247,7 +251,31 @@ setSelectedUnit(null);
       fontWeight: "bold"
     }}
   >
+    {!searchPerformed && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "#666",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
     Select search criteria and click Search to view storage units.
+  </p>
+)}
+
+{searchPerformed && results.length === 0 && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "red",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
+    No storage units found matching your search criteria.
+  </p>
+)}
   </p>
 )}
 
