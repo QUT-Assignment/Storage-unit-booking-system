@@ -36,3 +36,50 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  # Continuous Deployment: after tests pass on a push to main, deploy to BOTH EC2 instances behind the ALB.
+  # Each instance runs its own GitHub self-hosted runner, labelled ec2-a and ec2-b.
+  # Instances are deployed one at a time (max-parallel: 1), so the ALB always has one healthy instance.
+  deploy:
+    name: Deploy to ${{ matrix.server }}
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    strategy:
+      max-parallel: 1
+      matrix:
+        server: [ec2-a, ec2-b]
+    runs-on: [self-hosted, "${{ matrix.server }}"]
+    env:
+      APP_DIR: /var/www/Storage-unit-booking-system
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      # Copy the new code into the folder nginx and pm2 already use.
+      # Excluded paths are never deleted, so the instance keeps its own backend/.env (no secrets in GitHub).
+      - name: Sync code to app folder
+        run: |
+          rsync -a --delete \
+            --exclude '.git' --exclude 'node_modules' \
+            --exclude 'backend/.env' --exclude 'frontend/build' \
+            ./ "$APP_DIR"/
+
+      - name: Install backend dependencies
+        working-directory: ${{ env.APP_DIR }}/backend
+        run: npm ci --omit=dev
+
+      - name: Build frontend (served by nginx from frontend/build)
+        working-directory: ${{ env.APP_DIR }}/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Restart backend with pm2
+        run: |
+          pm2 restart storage-backend --update-env
+          pm2 save
+
+      - name: Health check
+        run: |
+          sleep 5
+          curl --fail --silent http://localhost:5001/health
