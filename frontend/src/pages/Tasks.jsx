@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import axiosInstance from '../axiosConfig';
 
 const Tasks = () => {
 const storageUnits = [
@@ -40,6 +43,28 @@ const [location, setLocation] = useState("");
 const [unitSize, setUnitSize] = useState("");
 const [storageType, setStorageType] = useState("");
 const [results, setResults] = useState(storageUnits);
+const [bookingError, setBookingError] = useState("");
+const { user } = useAuth();
+const navigate = useNavigate();
+
+// Payment story: "Book" creates a booking (Pending Payment) and opens the payment screen.
+const handleBook = async (unitId) => {
+  if (!user) {
+    navigate('/login');
+    return;
+  }
+  setBookingError("");
+  try {
+    const response = await axiosInstance.post(
+      '/api/bookings',
+      { unitId },
+      { headers: { Authorization: `Bearer ${user.token}` } }
+    );
+    navigate(`/payment/${response.data._id}`);
+  } catch (error) {
+    setBookingError(error.response?.data?.message || 'Could not create booking.');
+  }
+};
 
 const handleSearch = () => {
 
@@ -249,6 +274,10 @@ setStorageType("");
   Search Results
 </h3>
 
+    {bookingError && (
+      <p style={{ color: "red", textAlign: "center" }}>{bookingError}</p>
+    )}
+
     <table
   style={{
     width: "100%",
@@ -270,6 +299,7 @@ setStorageType("");
           <th style={{ padding: "12px" }}>Storage Type</th>
           <th style={{ padding: "12px" }}>Price</th>
           <th style={{ padding: "12px" }}>Availability</th>
+          <th style={{ padding: "12px" }}>Action</th>
         </tr>
       </thead>
 
@@ -303,6 +333,24 @@ setStorageType("");
   }}
 >
   {unit.availability}
+</td>
+<td style={{ padding: "12px" }}>
+  {unit.availability === "Available" && (
+    <button
+      onClick={() => handleBook(unit.unitId)}
+      style={{
+        backgroundColor: "#8B5A00",
+        color: "white",
+        padding: "6px 14px",
+        border: "none",
+        borderRadius: "5px",
+        cursor: "pointer",
+        fontWeight: "bold"
+      }}
+    >
+      Book
+    </button>
+  )}
 </td>
     </tr>
   ))}
