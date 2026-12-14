@@ -66,6 +66,9 @@ const handleBook = async (unitId) => {
   }
 };
 
+const [results, setResults] = useState([]);
+const [selectedUnit, setSelectedUnit] = useState(null);
+const [searchPerformed, setSearchPerformed] = useState(false);
 const handleSearch = () => {
 
   const startTime = performance.now();
@@ -92,7 +95,9 @@ const handleSearch = () => {
 
 });
 console.log(filtered);
-  setResults(filtered);
+setResults(filtered);
+setSelectedUnit(null);
+setSearchPerformed(true);
 
   const endTime = performance.now();
 
@@ -244,9 +249,11 @@ console.log(filtered);
 <button
   onClick={() => {
     setLocation("");
-    setUnitSize("");
+setUnitSize("");
 setStorageType("");
-    setResults(storageUnits);
+setResults([]);
+setSelectedUnit(null);
+setSearchPerformed(false);
   }}
   style={{
     backgroundColor: "#6c757d",
@@ -260,9 +267,46 @@ setStorageType("");
 >
   Clear
 </button>
-    <hr style={{ margin: "20px 0" }} />
+   <hr style={{ margin: "20px 0" }} />
 
-   <h3
+{results.length === 0 && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "#666",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
+    {!searchPerformed && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "#666",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
+    Select search criteria and click Search to view storage units.
+  </p>
+)}
+
+{searchPerformed && results.length === 0 && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "red",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
+    No storage units found matching your search criteria.
+  </p>
+)}
+  </p>
+)}
+
+<h3
   style={{
     color: "#8B5A00",
     marginBottom: "15px",
@@ -305,12 +349,27 @@ setStorageType("");
 
       <tbody>
   {results.map((unit) => (
-    <tr
+   <tr
   key={unit.unitId}
   style={{
+    textAlign: "center",
     borderBottom: "1px solid #ddd"
   }}
 >
+  <td style={{ padding: "12px", textAlign: "center" }}>
+  <input
+  type="radio"
+  name="selectedUnit"
+  disabled={unit.availability !== "Available"}
+  checked={
+    selectedUnit &&
+    selectedUnit.unitId === unit.unitId
+  }
+  onChange={() => setSelectedUnit(unit)}
+/>
+</td>
+
+
       <td style={{ padding: "12px" }}>{unit.unitId}</td>
       <td style={{ padding: "12px" }}>{unit.location}</td>
 
@@ -356,7 +415,36 @@ setStorageType("");
   ))}
 </tbody>
     </table>
-
+<div
+  style={{
+    textAlign: "center",
+    marginTop: "20px"
+  }}
+>
+  <button
+    disabled={!selectedUnit}
+    style={{
+      backgroundColor: selectedUnit
+        ? "#28a745"
+        : "#cccccc",
+      color: "white",
+      border: "none",
+      padding: "10px 20px",
+      borderRadius: "5px",
+      cursor: selectedUnit
+        ? "pointer"
+        : "not-allowed",
+      fontWeight: "bold"
+    }}
+    onClick={() =>
+      alert(
+        `Booking initiated for ${selectedUnit.unitId}`
+      )
+    }
+  >
+    Book Selected Unit
+  </button>
+</div>
 </div>
 
 </div>
