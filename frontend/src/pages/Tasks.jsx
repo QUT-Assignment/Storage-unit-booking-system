@@ -42,7 +42,9 @@ const storageUnits = [
 const [location, setLocation] = useState("");
 const [unitSize, setUnitSize] = useState("");
 const [storageType, setStorageType] = useState("");
-const [results, setResults] = useState(storageUnits);
+const [results, setResults] = useState([]);
+const [selectedUnit, setSelectedUnit] = useState(null);
+const [searchPerformed, setSearchPerformed] = useState(false);
 const [bookingError, setBookingError] = useState("");
 const { user } = useAuth();
 const navigate = useNavigate();
@@ -92,7 +94,9 @@ const handleSearch = () => {
 
 });
 console.log(filtered);
-  setResults(filtered);
+setResults(filtered);
+setSelectedUnit(null);
+setSearchPerformed(true);
 
   const endTime = performance.now();
 
@@ -244,9 +248,11 @@ console.log(filtered);
 <button
   onClick={() => {
     setLocation("");
-    setUnitSize("");
+setUnitSize("");
 setStorageType("");
-    setResults(storageUnits);
+setResults([]);
+setSelectedUnit(null);
+setSearchPerformed(false);
   }}
   style={{
     backgroundColor: "#6c757d",
@@ -260,9 +266,46 @@ setStorageType("");
 >
   Clear
 </button>
-    <hr style={{ margin: "20px 0" }} />
+   <hr style={{ margin: "20px 0" }} />
 
-   <h3
+{results.length === 0 && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "#666",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
+    {!searchPerformed && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "#666",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
+    Select search criteria and click Search to view storage units.
+  </p>
+)}
+
+{searchPerformed && results.length === 0 && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "red",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
+    No storage units found matching your search criteria.
+  </p>
+)}
+  </p>
+)}
+
+<h3
   style={{
     color: "#8B5A00",
     marginBottom: "15px",
@@ -293,24 +336,44 @@ setStorageType("");
   }}
 >
         <tr>
-          <th style={{ padding: "12px" }}>Unit ID</th>
-          <th style={{ padding: "12px" }}>Location</th>
-          <th style={{ padding: "12px" }}>Size</th>
-          <th style={{ padding: "12px" }}>Storage Type</th>
-          <th style={{ padding: "12px" }}>Price</th>
-          <th style={{ padding: "12px" }}>Availability</th>
-          <th style={{ padding: "12px" }}>Action</th>
+  <th style={{ padding: "12px", textAlign: "center" }}>
+    Select
+  </th>
+
+  <th style={{ padding: "12px", textAlign: "center" }}>
+    Unit ID
+  </th>
+<th style={{ padding: "12px", textAlign: "center" }}>Location</th>
+<th style={{ padding: "12px", textAlign: "center" }}>Size</th>
+<th style={{ padding: "12px", textAlign: "center" }}>Storage Type</th>
+<th style={{ padding: "12px", textAlign: "center" }}>Price</th>
+<th style={{ padding: "12px", textAlign: "center" }}>Availability</th>
         </tr>
       </thead>
 
       <tbody>
   {results.map((unit) => (
-    <tr
+   <tr
   key={unit.unitId}
   style={{
+    textAlign: "center",
     borderBottom: "1px solid #ddd"
   }}
 >
+  <td style={{ padding: "12px", textAlign: "center" }}>
+  <input
+  type="radio"
+  name="selectedUnit"
+  disabled={unit.availability !== "Available"}
+  checked={
+    selectedUnit &&
+    selectedUnit.unitId === unit.unitId
+  }
+  onChange={() => setSelectedUnit(unit)}
+/>
+</td>
+
+
       <td style={{ padding: "12px" }}>{unit.unitId}</td>
       <td style={{ padding: "12px" }}>{unit.location}</td>
 
@@ -334,29 +397,36 @@ setStorageType("");
 >
   {unit.availability}
 </td>
-<td style={{ padding: "12px" }}>
-  {unit.availability === "Available" && (
-    <button
-      onClick={() => handleBook(unit.unitId)}
-      style={{
-        backgroundColor: "#8B5A00",
-        color: "white",
-        padding: "6px 14px",
-        border: "none",
-        borderRadius: "5px",
-        cursor: "pointer",
-        fontWeight: "bold"
-      }}
-    >
-      Book
-    </button>
-  )}
-</td>
     </tr>
   ))}
 </tbody>
     </table>
-
+<div
+  style={{
+    textAlign: "center",
+    marginTop: "20px"
+  }}
+>
+  <button
+    disabled={!selectedUnit}
+    style={{
+      backgroundColor: selectedUnit
+        ? "#28a745"
+        : "#cccccc",
+      color: "white",
+      border: "none",
+      padding: "10px 20px",
+      borderRadius: "5px",
+      cursor: selectedUnit
+        ? "pointer"
+        : "not-allowed",
+      fontWeight: "bold"
+    }}
+    onClick={() => handleBook(selectedUnit.unitId)}
+  >
+    Book Selected Unit
+  </button>
+</div>
 </div>
 
 </div>
