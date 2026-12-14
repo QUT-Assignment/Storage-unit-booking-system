@@ -22,6 +22,7 @@ app.use(express.json());
 // API routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/storage-unit', require('./routes/storageUnitRoutes'));
+app.use('/api/create-booking', require('./routes/createBookingRoute'));
 
 // Export the app object for testing
 if (require.main === module) {

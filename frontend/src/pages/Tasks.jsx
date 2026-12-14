@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; 
+
 
 const Tasks = () => {
+  const navigate = useNavigate();
 const storageUnits = [
   {
     unitId: "SU001",
@@ -76,6 +79,10 @@ console.log(filtered);
   );
 
 };
+  const handleClick = () => {
+    const unitData = { unitId: selectedUnit.unitId, amount: selectedUnit.price};
+    navigate('/booking', { state: unitData }); 
+  };
  return (
   <div className="container mx-auto p-6">
 
@@ -364,11 +371,7 @@ setSelectedUnit(null);
         : "not-allowed",
       fontWeight: "bold"
     }}
-    onClick={() =>
-      alert(
-        `Booking initiated for ${selectedUnit.unitId}`
-      )
-    }
+   onClick={handleClick}
   >
     Book Selected Unit
   </button>
