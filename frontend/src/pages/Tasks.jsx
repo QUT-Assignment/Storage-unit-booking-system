@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import axiosInstance from '../axiosConfig';
 
 const Tasks = () => {
 const storageUnits = [
@@ -42,6 +45,29 @@ const [storageType, setStorageType] = useState("");
 const [results, setResults] = useState([]);
 const [selectedUnit, setSelectedUnit] = useState(null);
 const [searchPerformed, setSearchPerformed] = useState(false);
+const [bookingError, setBookingError] = useState("");
+const { user } = useAuth();
+const navigate = useNavigate();
+
+// Payment story: "Book" creates a booking (Pending Payment) and opens the payment screen.
+const handleBook = async (unitId) => {
+  if (!user) {
+    navigate('/login');
+    return;
+  }
+  setBookingError("");
+  try {
+    const response = await axiosInstance.post(
+      '/api/bookings',
+      { unitId },
+      { headers: { Authorization: `Bearer ${user.token}` } }
+    );
+    navigate(`/payment/${response.data._id}`);
+  } catch (error) {
+    setBookingError(error.response?.data?.message || 'Could not create booking.');
+  }
+};
+
 const handleSearch = () => {
 
   const startTime = performance.now();
@@ -291,6 +317,10 @@ setSearchPerformed(false);
   Search Results
 </h3>
 
+    {bookingError && (
+      <p style={{ color: "red", textAlign: "center" }}>{bookingError}</p>
+    )}
+
     <table
   style={{
     width: "100%",
@@ -392,11 +422,7 @@ setSearchPerformed(false);
         : "not-allowed",
       fontWeight: "bold"
     }}
-    onClick={() =>
-      alert(
-        `Booking initiated for ${selectedUnit.unitId}`
-      )
-    }
+    onClick={() => handleBook(selectedUnit.unitId)}
   >
     Book Selected Unit
   </button>

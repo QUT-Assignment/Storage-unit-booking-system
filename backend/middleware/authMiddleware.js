@@ -28,7 +28,7 @@ const protect = async (req, res, next) => {
 
 // Check whether the authenticated user is an administrator
 const administrator = (req, res, next) => {
-    if (req.user && req.user.role === 'administrator') {
+    if (req.user && req.user.role === 'Administrator') {
         return next();
     } 
     return res.status(403).json({
