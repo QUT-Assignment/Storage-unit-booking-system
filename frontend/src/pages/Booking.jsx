@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../axiosConfig';
 import { useLocation } from 'react-router-dom';
+import Notification from '../components/Notification';
 
 const Booking = () => {
   const { user } = useAuth(); // Access user token from context
@@ -21,6 +22,7 @@ const Booking = () => {
     userId: user?user.id:''
 });
   const [loading, setLoading] = useState(false);
+  const [notification, setNotification] = useState({ message: '', type: '' });
 
   /*useEffect(() => {
     // Fetch profile data from the backend
@@ -52,6 +54,36 @@ const Booking = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setNotification({ message: '', type: '' });
+
+    // Check whether any mandatory field is empty
+    if (
+        !formData.firstName.trim() ||
+        !formData.lastName.trim() ||
+        !formData.email.trim() ||
+        !formData.mobileNumber.trim() ||
+        !formData.address.trim() ||
+        !formData.startDate.trim() ||
+        !formData.endDate.trim() 
+    ) {
+        setNotification({
+          message:'Please provide all mandatory information to proceed.',
+          type: 'error'
+        });
+        return;
+    }
+
+    // Check whether email is in a valid format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(formData.email.trim())) {
+        setNotification({
+          message: 'Please enter a valid email address.',
+          type: 'error'
+        });
+        return;
+    }
+
     setLoading(true);
     try {
       await axiosInstance.post('/api/create-booking', formData, {

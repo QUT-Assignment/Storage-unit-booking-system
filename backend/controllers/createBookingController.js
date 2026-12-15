@@ -1,6 +1,4 @@
 const createBooking = require('../models/createBooking');
-
-
 // Get all storage units
 const getBookings = async (req, res) => {
     try {
@@ -32,8 +30,6 @@ const addBooking = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };   
-
-
 module.exports = {
     getBookings,
     addBooking
