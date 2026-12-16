@@ -32,7 +32,7 @@ describe('create Booking Controller Tests', () => {
     sinon.stub(CreateBooking, 'find')
       .resolves(units);
 
-    await getBooking(req, res);
+    await getBookings(req, res);
 
     expect(res.status.calledWith(200))
       .to.equal(true);
