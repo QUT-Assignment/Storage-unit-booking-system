@@ -427,7 +427,7 @@ setSearchPerformed(false);
         : "not-allowed",
       fontWeight: "bold"
     }}
-   onClick={handleClick}
+   onClick={() => handleBook(selectedUnit.unitId)}
   >
     Book Selected Unit
   </button>
