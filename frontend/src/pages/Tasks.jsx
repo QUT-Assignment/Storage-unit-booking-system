@@ -4,7 +4,7 @@ import axiosInstance from '../axiosConfig';
 
 
 const Tasks = () => {
-  const navigate = useNavigate();
+const navigate = useNavigate();
 const storageUnits = [
   {
     unitId: "SU001",
@@ -48,7 +48,6 @@ const [selectedUnit, setSelectedUnit] = useState(null);
 const [searchPerformed, setSearchPerformed] = useState(false);
 const [bookingError, setBookingError] = useState("");
 const { user } = useAuth();
-const navigate = useNavigate();
 
 // Payment story: "Book" creates a booking (Pending Payment) and opens the payment screen.
 const handleBook = async (unitId) => {
