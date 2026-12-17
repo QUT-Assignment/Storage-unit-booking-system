@@ -16,8 +16,7 @@ class PaymentService {
     // `user` is the logged-in customer (req.user). `details` is the submitted form (req.body).
     // On success, return { payment, transactionId }.
     // On any failure, throw new PaymentError(message, statusCode, details).
-    //
-    // YOUR PART: implement the steps below in order. tests/paymentService.test.js is the spec.
+
     async processPayment(user, details) {
         const { bookingId, cardNumber, cardHolderName, expiryDate, cvv } = details;
 
@@ -31,7 +30,7 @@ class PaymentService {
         if (!booking) 
         {throw new PaymentError('Booking not found', 404);}
 
-        if (booking.user.toString() !== user._id.toString())
+        if (!booking.user || booking.user.toString() !== user._id.toString())
         {throw new PaymentError('Not authorized to pay for this booking', 403)}
 
         if (booking.status !== 'Pending Payment')

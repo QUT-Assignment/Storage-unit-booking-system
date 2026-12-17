@@ -74,7 +74,7 @@ const Payment = () => {
 
         {booking && (
           <div className="mb-4 p-3 bg-white rounded border">
-            <p><strong>Unit:</strong> {booking.storageUnit?.unitId} ({booking.storageUnit?.unitSize}, {booking.storageUnit?.location})</p>
+            <p><strong>Unit:</strong> {booking.unitId}</p>
             <p><strong>Amount:</strong> ${booking.amount}</p>
             <p><strong>Status:</strong> {booking.status}</p>
           </div>
