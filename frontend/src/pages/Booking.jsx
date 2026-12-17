@@ -22,7 +22,7 @@ const Booking = () => {
     userId: user?user.id:''
 });
   const [loading, setLoading] = useState(false);
-  const [notification, setNotification] = useState({ message: '', type: '' });
+  const [Notification, setNotification] = useState({ message: '', type: '' });
 
   /*useEffect(() => {
     // Fetch profile data from the backend
