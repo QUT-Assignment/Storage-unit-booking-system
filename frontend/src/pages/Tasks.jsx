@@ -106,10 +106,7 @@ setSearchPerformed(true);
   );
 
 };
-  const handleClick = () => {
-    const unitData = { unitId: selectedUnit.unitId, amount: selectedUnit.price};
-    navigate('/booking', { state: unitData }); 
-  };
+  
  return (
   <div className="container mx-auto p-6">
 
