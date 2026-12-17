@@ -44,6 +44,30 @@ const [unitSize, setUnitSize] = useState("");
 const [storageType, setStorageType] = useState("");
 const [results, setResults] = useState([]);
 const [selectedUnit, setSelectedUnit] = useState(null);
+const [searchPerformed, setSearchPerformed] = useState(false);
+const [bookingError, setBookingError] = useState("");
+const { user } = useAuth();
+const navigate = useNavigate();
+
+// Payment story: "Book" creates a booking (Pending Payment) and opens the payment screen.
+const handleBook = async (unitId) => {
+  if (!user) {
+    navigate('/login');
+    return;
+  }
+  setBookingError("");
+  try {
+    const response = await axiosInstance.post(
+      '/api/bookings',
+      { unitId },
+      { headers: { Authorization: `Bearer ${user.token}` } }
+    );
+    navigate(`/payment/${response.data._id}`);
+  } catch (error) {
+    setBookingError(error.response?.data?.message || 'Could not create booking.');
+  }
+};
+
 const handleSearch = () => {
 
   const startTime = performance.now();
@@ -70,7 +94,9 @@ const handleSearch = () => {
 
 });
 console.log(filtered);
-  setResults(filtered);
+setResults(filtered);
+setSelectedUnit(null);
+setSearchPerformed(true);
 
   const endTime = performance.now();
 
@@ -230,6 +256,7 @@ setUnitSize("");
 setStorageType("");
 setResults([]);
 setSelectedUnit(null);
+setSearchPerformed(false);
   }}
   style={{
     backgroundColor: "#6c757d",
@@ -254,7 +281,31 @@ setSelectedUnit(null);
       fontWeight: "bold"
     }}
   >
+    {!searchPerformed && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "#666",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
     Select search criteria and click Search to view storage units.
+  </p>
+)}
+
+{searchPerformed && results.length === 0 && (
+  <p
+    style={{
+      textAlign: "center",
+      color: "red",
+      marginTop: "20px",
+      fontWeight: "bold"
+    }}
+  >
+    No storage units found matching your search criteria.
+  </p>
+)}
   </p>
 )}
 
@@ -269,6 +320,10 @@ setSelectedUnit(null);
 >
   Search Results
 </h3>
+
+    {bookingError && (
+      <p style={{ color: "red", textAlign: "center" }}>{bookingError}</p>
+    )}
 
     <table
   style={{

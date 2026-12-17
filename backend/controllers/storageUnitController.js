@@ -1,4 +1,5 @@
 const StorageUnit = require('../models/StorageUnit');
+const generateUnitId = require('../utils/generateUnitId');
 
 // Get all storage units
 const getStorageUnits = async (req, res) => {
@@ -13,8 +14,9 @@ const getStorageUnits = async (req, res) => {
 // Add a storage unit
 const addStorageUnit = async (req, res) => {
     try {
-        const storageUnit = await StorageUnit.create({
-    unitId: req.body.unitId,
+    const unitId = await generateUnitId();
+    const storageUnit = await StorageUnit.create({
+    unitId: unitId,
     unitSize: req.body.unitSize,
     location: req.body.location,
     storageType: req.body.storageType,
