@@ -1,4 +1,4 @@
-const Booking = require('../models/Booking');
+const Booking = require('../models/createBooking');
 const Payment = require('../models/Payment');
 const CardValidator = require('../services/CardValidator');
 const PaymentService = require('../services/PaymentService');

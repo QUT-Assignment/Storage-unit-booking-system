@@ -1,9 +1,9 @@
 const express = require('express');
-const { createBooking, getBookingById } = require('../controllers/bookingController');
+const { getBookingById } = require('../controllers/bookingController');
 const { protect } = require('../middleware/authMiddleware');
 const router = express.Router();
 
-router.post('/', protect, createBooking);
+// Bookings are created through /api/create-booking (booking form).
 router.get('/:id', protect, getBookingById);
 
 module.exports = router;

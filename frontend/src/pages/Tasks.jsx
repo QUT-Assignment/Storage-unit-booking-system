@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import axiosInstance from '../axiosConfig';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -46,27 +45,17 @@ const [storageType, setStorageType] = useState("");
 const [results, setResults] = useState([]);
 const [selectedUnit, setSelectedUnit] = useState(null);
 const [searchPerformed, setSearchPerformed] = useState(false);
-const [bookingError, setBookingError] = useState("");
 const { user } = useAuth();
 const navigate = useNavigate();
 
-// Payment story: "Book" creates a booking (Pending Payment) and opens the payment screen.
-const handleBook = async (unitId) => {
+// "Book Selected Unit" opens the booking form for the selected unit.
+// The booking form creates the booking (Pending Payment) and then opens the payment screen.
+const handleBook = (unit) => {
   if (!user) {
     navigate('/login');
     return;
   }
-  setBookingError("");
-  try {
-    const response = await axiosInstance.post(
-      '/api/bookings',
-      { unitId },
-      { headers: { Authorization: `Bearer ${user.token}` } }
-    );
-    navigate(`/payment/${response.data._id}`);
-  } catch (error) {
-    setBookingError(error.response?.data?.message || 'Could not create booking.');
-  }
+  navigate('/booking', { state: { unitId: unit.unitId, amount: unit.price } });
 };
 
 const handleSearch = () => {
@@ -319,9 +308,6 @@ setSearchPerformed(false);
   Search Results
 </h3>
 
-    {bookingError && (
-      <p style={{ color: "red", textAlign: "center" }}>{bookingError}</p>
-    )}
 
     <table
   style={{
@@ -424,7 +410,7 @@ setSearchPerformed(false);
         : "not-allowed",
       fontWeight: "bold"
     }}
-   onClick={() => handleBook(selectedUnit.unitId)}
+   onClick={() => handleBook(selectedUnit)}
   >
     Book Selected Unit
   </button>

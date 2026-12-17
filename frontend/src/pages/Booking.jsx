@@ -1,12 +1,13 @@
 import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../axiosConfig';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Notification from '../components/Notification';
 import React, { useState } from 'react';
 
 const Booking = () => {
   const { user } = useAuth(); // Access user token from context
   const location = useLocation();
+  const navigate = useNavigate();
   // Safely extract the passed values
   const { unitId, amount } = location.state || {};
   const [formData, setFormData] = useState({
@@ -86,12 +87,16 @@ const Booking = () => {
 
     setLoading(true);
     try {
-      await axiosInstance.post('/api/create-booking', formData, {
+      const response = await axiosInstance.post('/api/create-booking', formData, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
-      alert('Booking created successfully!');
+      // Booking is created as 'Pending Payment', so go straight to the payment screen.
+      navigate(`/payment/${response.data._id}`);
     } catch (error) {
-      alert('Failed to create booking. Please try again.');
+      setNotification({
+        message: error.response?.data?.message || 'Failed to create booking. Please try again.',
+        type: 'error'
+      });
     } finally {
       setLoading(false);
     }
