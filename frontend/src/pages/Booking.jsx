@@ -2,6 +2,7 @@ import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../axiosConfig';
 import { useLocation } from 'react-router-dom';
 import notification from '../components/Notification';
+import React, { useState } from 'react';
 
 const Booking = () => {
   const { user } = useAuth(); // Access user token from context
