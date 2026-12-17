@@ -1,4 +1,4 @@
-const Notification = ({ message, type }) => {
+const notification = ({ message, type }) => {
     if (!message) return null;
 
     return (
@@ -15,4 +15,4 @@ const Notification = ({ message, type }) => {
     );
 };
 
-export default Notification;
+export default notification;
