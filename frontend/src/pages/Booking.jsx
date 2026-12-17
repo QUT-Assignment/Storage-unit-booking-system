@@ -1,7 +1,7 @@
 import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../axiosConfig';
 import { useLocation } from 'react-router-dom';
-import Notification from '../components/Notification';
+import notification from '../components/Notification';
 import React, { useState } from 'react';
 
 const Booking = () => {
@@ -22,7 +22,7 @@ const Booking = () => {
     userId: user?user.id:''
 });
   const [loading, setLoading] = useState(false);
-  const [Notification, setNotification] = useState({ message: '', type: '' });
+  const [notification, setNotification] = useState({ message: '', type: '' });
 
   /*useEffect(() => {
     // Fetch profile data from the backend
@@ -105,6 +105,9 @@ const Booking = () => {
     <div className="max-w-md mx-auto mt-20">
       <form onSubmit={handleSubmit} className="bg-gray-100 p-6 shadow-md rounded">
         <h1 className="text-2xl font-bold mb-4 text-center">Create Booking</h1>
+        {notification.message && (
+      <Notification message={notification.message} type={notification.type} />
+)}
         
         <label className="block text-sm font-medium mb-2">First Naame</label>
         <input
