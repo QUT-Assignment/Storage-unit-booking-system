@@ -1,6 +1,6 @@
 # Storage Unit Booking System 
 
-**Overview**: This version includes additional functionalities/features as listed below
+**Overview**: This version includes additional functionalities/features as listed below for Assignment 2
 
 **Features:**
 
